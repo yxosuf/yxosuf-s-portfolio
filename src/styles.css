@@ -167,7 +167,29 @@
 /* A dark scrim keeps every label readable even over the gold highlight. */
 .ember::after { z-index: -1; background: color-mix(in srgb, var(--ember-black) 62%, transparent); }
 .ember-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-.ember-button { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; border: 1px solid var(--border); border-radius: .6rem; padding: .9rem 1.3rem; font-size: 13px; font-weight: 500; min-height: 46px; }
+.ember-button { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; border: 1px solid var(--border); border-radius: .6rem; padding: .9rem 1.3rem; font-size: 13px; font-weight: 500; min-height: 46px; overflow: hidden; }
+/* Titan's Rengoku flame (Gradient Lab: shape 2, speed 1, scale 1.61, warp 2.32,
+   grain .15, intensity 1.9, vignette .5, contrast 1.08, seed 4.1), buttons only. */
+.ember-button::before {
+  inset: -60%;
+  background:
+    radial-gradient(ellipse 55% 90% at 18% 85%, var(--ember-gold) 0%, transparent 52%),
+    radial-gradient(ellipse 70% 110% at 82% 15%, var(--ember-orange) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 130% at 50% 110%, var(--ember-red) 0%, transparent 62%),
+    conic-gradient(from 210deg at 50% 120%, var(--ember-black), var(--ember-deep), var(--ember-red), var(--ember-orange), var(--ember-gold), var(--ember-orange), var(--ember-deep), var(--ember-black));
+  background-size: 180% 180%, 200% 200%, 220% 220%, 160% 160%;
+  filter: contrast(1.08) saturate(1.25);
+  animation: rengoku-button-flame 4s linear infinite;
+  animation-play-state: paused;
+}
+.ember-button::after { background: radial-gradient(ellipse at center, transparent 30%, color-mix(in srgb, var(--ember-black) 42%, transparent) 100%); }
+@keyframes rengoku-button-flame {
+  0% { background-position: 0% 90%, 100% 10%, 50% 100%, 0% 50%; transform: rotate(0deg) scale(1); }
+  25% { background-position: 70% 40%, 30% 80%, 15% 60%, 60% 20%; transform: rotate(2deg) scale(1.06); }
+  50% { background-position: 100% 80%, 0% 30%, 85% 90%, 100% 60%; transform: rotate(-2deg) scale(1.1); }
+  75% { background-position: 35% 15%, 75% 95%, 40% 35%, 45% 90%; transform: rotate(1.5deg) scale(1.05); }
+  100% { background-position: 0% 90%, 100% 10%, 50% 100%, 0% 50%; transform: rotate(0deg) scale(1); }
+}
 .primary-button { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
 .ember-tab { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: .6rem 1rem; border: 1px solid transparent; border-radius: .55rem; font-size: 12px; font-family: var(--font-mono); }
 .selected-tab { border-color: var(--border); background: var(--secondary); color: var(--foreground); }
