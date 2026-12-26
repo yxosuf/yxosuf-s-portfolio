@@ -6,7 +6,7 @@ import { GlowCard, glowPointer } from "../components/Glow";
 import { pageMeta } from "../lib/portfolio";
 export const Route = createFileRoute("/contact")({ head: () => ({ meta: pageMeta("Contact — Yoosuf", "Contact Yoosuf in Sri Lanka through WhatsApp, email, Instagram or HackerOne.") }), component: Contact });
 const EMAIL = "yxosuf@gmail.com";
-const socials = [{ label: "Instagram", handle: "@_yxosuf", href: "https://www.instagram.com/_yxosuf/" }, { label: "HackerOne", handle: "yxosuf", href: "https://hackerone.com/yxosuf" }];
+const socials = [{ label: "GitHub", handle: "@yxosuf", href: "https://github.com/yxosuf" }, { label: "LinkedIn", handle: "Yoosuf Mohamed", href: "https://www.linkedin.com/in/yoosuf-mohamed-39b281267/" }, { label: "X", handle: "@yxosufdev", href: "https://x.com/yxosufdev" }, { label: "Instagram", handle: "@_yxosuf", href: "https://www.instagram.com/_yxosuf/" }, { label: "HackerOne", handle: "yxosuf", href: "https://hackerone.com/yxosuf" }];
 function Contact() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
