@@ -221,3 +221,10 @@
   .ember, .ember::before, .ember::after, .link-underline { transition: none; animation: none; }
   .ember-card:hover { transform: none; }
 }
+/* Rengoku orange theme text */
+::selection { background: #ff5a00; color: #fff; }
+h1, h2 { background: linear-gradient(92deg, #ffffff 45%, #ff5a00 80%, #ffb300); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html:not(.dark) h1, html:not(.dark) h2 { background: linear-gradient(92deg, #111111 45%, #c81e00 80%, #ff5a00); -webkit-background-clip: text; background-clip: text; }
+h3 { color: #ff7a1a; }
+a:hover { color: #ff7a1a; }
+.font-mono, code { color: #ff8c3a; }
