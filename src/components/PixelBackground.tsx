@@ -15,10 +15,10 @@ export function PixelBackground() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const BW = 38;
-    const BH = 19;
+    const BW = 24;
+    const BH = 24;
     const GAP = 4;
-    const RADIUS = 190;
+    const RADIUS = 120;
     let w = 0;
     let h = 0;
     let cols = 0;
