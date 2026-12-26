@@ -16,7 +16,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+      <div className="mx-auto flex h-16 max-w-[88rem] items-center justify-between px-6 sm:px-10 lg:px-12">
         <Link
           to="/"
           className="font-mono text-sm font-medium tracking-tight"
@@ -59,7 +59,7 @@ export function Header() {
 
       {open && (
         <nav className="border-t border-border md:hidden">
-          <div className="mx-auto flex max-w-5xl flex-col px-6 py-2">
+          <div className="mx-auto flex max-w-[88rem] flex-col px-6 py-2 sm:px-10 lg:px-12">
             {links.map((l) => (
               <Link
                 key={l.to}
