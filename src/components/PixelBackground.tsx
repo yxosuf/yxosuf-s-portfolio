@@ -30,6 +30,7 @@ export function PixelBackground() {
     let mx = -9999;
     let my = -9999;
     let energy = 0;
+    let lastMove = 0;
     let raf = 0;
     let running = false;
 
@@ -110,8 +111,8 @@ export function PixelBackground() {
         }
       }
       energy *= 0.94;
-      const strength = Math.min(1, energy * 1.6);
-      let alive = tx > -1000 && energy > 0.02;
+      const stillFor = performance.now() - lastMove; const strength = stillFor < 1400 ? 1 : Math.max(0, 1 - (stillFor - 1400) / 2200);
+      let alive = tx > -1000;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           const i = y * cols + x;
@@ -144,6 +145,7 @@ export function PixelBackground() {
     const onMove = (e: PointerEvent) => {
       const moved = Math.hypot(e.clientX - tx, e.clientY - ty);
       energy = Math.min(1, energy + moved / 220);
+      lastMove = performance.now();
       tx = e.clientX;
       ty = e.clientY;
       wake();
