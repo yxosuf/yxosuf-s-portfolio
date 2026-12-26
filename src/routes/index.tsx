@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 function Index() {
-  return <div className="mx-auto max-w-5xl px-6 pb-24 pt-16 sm:pt-28">
+  return <div className="mx-auto max-w-[88rem] px-6 pb-24 pt-16 sm:px-10 sm:pt-28 lg:px-12">
     <section className="fade-in-up relative">
       <p className="eyebrow mb-8 flex items-center gap-3"><span className="h-2 w-2 rounded-full bg-primary" /> Sri Lanka · Web builder & digital operator</p>
       <h1 className="hero-title">Yoosuf<span className="text-primary">.</span></h1>
