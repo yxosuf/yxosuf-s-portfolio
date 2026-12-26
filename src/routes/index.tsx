@@ -15,7 +15,7 @@ function Index() {
       <p className="mt-6 max-w-2xl text-2xl font-medium leading-snug tracking-tight sm:text-3xl">Curiosity across disciplines.<br /><span className="text-muted-foreground">Care in everything I create.</span></p>
       <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">I build websites and digital products, direct AI agents, and explore security through bug bounty research. I study the data, make a plan, and build with intention.</p>
       <div className="mt-9 flex flex-wrap gap-3">
-        <Link to="/projects" onPointerMove={glowPointer} className="ember ember-button primary-button">View work <ArrowUpRight size={17} /></Link>
+        <Link to="/projects" onPointerMove={glowPointer} className="ember-button primary-button">View work <ArrowUpRight size={17} /></Link>
         <Link to="/contact" onPointerMove={glowPointer} className="ember ember-button">Get in touch <ArrowUpRight size={17} /></Link>
       </div>
       <a href="#skills" className="mt-16 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">A little more about me <ArrowDown size={14} /></a>
