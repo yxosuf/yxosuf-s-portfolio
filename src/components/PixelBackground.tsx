@@ -70,19 +70,19 @@ export function PixelBackground() {
           const by = y * BH;
           const cx = bx + BW / 2;
           const cy = by + BH / 2;
-          ctx.fillStyle = `rgba(255, 102, 0, ${Math.min(0.95, v * 1.2)})`;
-          ctx.fillRect(bx, by, BW, BH);
+          ctx.fillStyle = `rgba(255, 102, 0, ${Math.min(1, v * 1.5)})`;
+          ctx.fillRect(bx - 2, by - 2, BW + 4, BH + 4);
           const dx = mx - cx;
           const dy = my - cy;
           const d = Math.max(26, Math.hypot(dx, dy));
-          const pull = v * v * 20;
+          const pull = v * v * 36;
           const ox = (dx / d) * pull + (s - 0.5) * v * 7;
           const oy = (dy / d) * pull + (0.5 - s) * v * 7;
           const bw2 = BW - GAP + v * 4;
           const bh2 = BH - GAP + v * 3;
           ctx.save();
           ctx.translate(cx + ox, cy + oy);
-          ctx.rotate((s - 0.5) * v * 0.22);
+          ctx.rotate((s - 0.5) * v * 0.38);
           ctx.fillStyle = bg;
           ctx.fillRect(-bw2 / 2, -bh2 / 2, bw2, bh2);
           if (v > 0.4) {
@@ -109,8 +109,8 @@ export function PixelBackground() {
           my += (ty - my) * 0.18;
         }
       }
-      energy *= 0.965;
-      const strength = 0.35 + Math.min(0.65, energy);
+      energy *= 0.94;
+      const strength = Math.min(1, energy * 1.6);
       let alive = tx > -1000 && energy > 0.02;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
