@@ -4,6 +4,7 @@ import appCss from "../styles.css?url";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 import { FlameShader } from "../components/FlameShader";
+import { PixelBackground } from "../components/PixelBackground";
 
 function NotFoundComponent() {
   return (
@@ -85,11 +86,14 @@ function RootComponent() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <FlameShader />
+      <PixelBackground />
       <Header />
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         <Outlet />
       </main>
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 }
