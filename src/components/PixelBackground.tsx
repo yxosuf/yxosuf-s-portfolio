@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Background-only broken-brick gravity reveal. At rest: invisible, no dot.
- * The pointer has gravity: small bricks near it are pulled and bump,
- * gaps open between them, and the orange behind shows through.
- * Smooth motion, no shadows, no circle.
+ * Background-only irregular gravity bricks. At rest: invisible.
+ * Staggered rectangular bricks, broken irregular edge (no circle),
+ * pointer gravity pulls and rotates them, orange behind shows
+ * through widening gaps. Settles and fades when the pointer stops.
  */
 export function PixelBackground() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -15,9 +15,10 @@ export function PixelBackground() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const CELL = 22;
-    const GAP = 3;
-    const RADIUS = 170;
+    const BW = 38;
+    const BH = 19;
+    const GAP = 4;
+    const RADIUS = 190;
     let w = 0;
     let h = 0;
     let cols = 0;
@@ -28,6 +29,7 @@ export function PixelBackground() {
     let ty = -9999;
     let mx = -9999;
     let my = -9999;
+    let energy = 0;
     let raf = 0;
     let running = false;
 
@@ -35,14 +37,15 @@ export function PixelBackground() {
       const c = getComputedStyle(document.body).backgroundColor;
       return c && c !== "rgba(0, 0, 0, 0)" ? c : "#0b0b0d";
     };
+    const brickX = (x: number, y: number) => x * BW + (y % 2 === 1 ? -BW / 2 : 0);
 
     const resize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = w;
       canvas.height = h;
-      cols = Math.ceil(w / CELL);
-      rows = Math.ceil(h / CELL);
+      cols = Math.ceil(w / BW) + 1;
+      rows = Math.ceil(h / BH);
       heat = new Float32Array(cols * rows);
       seed = new Float32Array(cols * rows);
       for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
@@ -53,40 +56,45 @@ export function PixelBackground() {
       ctx.clearRect(0, 0, w, h);
       if (mx < -1000) return;
       const bg = pageBg();
-      const x0 = Math.max(0, Math.floor((mx - RADIUS) / CELL));
-      const x1 = Math.min(cols - 1, Math.ceil((mx + RADIUS) / CELL));
-      const y0 = Math.max(0, Math.floor((my - RADIUS) / CELL));
-      const y1 = Math.min(rows - 1, Math.ceil((my + RADIUS) / CELL));
+      const x0 = Math.max(0, Math.floor((mx - RADIUS - BW) / BW));
+      const x1 = Math.min(cols - 1, Math.ceil((mx + RADIUS + BW) / BW));
+      const y0 = Math.max(0, Math.floor((my - RADIUS) / BH));
+      const y1 = Math.min(rows - 1, Math.ceil((my + RADIUS) / BH));
       for (let y = y0; y <= y1; y++) {
         for (let x = x0; x <= x1; x++) {
           const i = y * cols + x;
           const v = heat[i];
-          if (v <= 0.015) continue;
+          if (v <= 0.02) continue;
           const s = seed[i];
-          const cx = x * CELL + CELL / 2;
-          const cy = y * CELL + CELL / 2;
-          ctx.fillStyle = `rgba(255, 102, 0, ${Math.min(0.95, v * 1.15)})`;
-          ctx.fillRect(cx - CELL / 2, cy - CELL / 2, CELL, CELL);
+          const bx = brickX(x, y);
+          const by = y * BH;
+          const cx = bx + BW / 2;
+          const cy = by + BH / 2;
+          ctx.fillStyle = `rgba(255, 102, 0, ${Math.min(0.95, v * 1.2)})`;
+          ctx.fillRect(bx, by, BW, BH);
           const dx = mx - cx;
           const dy = my - cy;
-          const d = Math.max(24, Math.hypot(dx, dy));
-          const pull = v * v * 11;
-          const ox = (dx / d) * pull + (s - 0.5) * v * 4;
-          const oy = (dy / d) * pull + (0.5 - s) * v * 4;
-          const size = CELL - GAP + v * 3;
-          const px = cx - size / 2 + ox;
-          const py = cy - size / 2 + oy;
+          const d = Math.max(26, Math.hypot(dx, dy));
+          const pull = v * v * 20;
+          const ox = (dx / d) * pull + (s - 0.5) * v * 7;
+          const oy = (dy / d) * pull + (0.5 - s) * v * 7;
+          const bw2 = BW - GAP + v * 4;
+          const bh2 = BH - GAP + v * 3;
+          ctx.save();
+          ctx.translate(cx + ox, cy + oy);
+          ctx.rotate((s - 0.5) * v * 0.22);
           ctx.fillStyle = bg;
-          ctx.fillRect(px, py, size, size);
-          if (v > 0.35) {
-            ctx.strokeStyle = `rgba(255, 122, 0, ${Math.min(1, (v - 0.35) * 1.8)})`;
-            ctx.lineWidth = 1.5;
+          ctx.fillRect(-bw2 / 2, -bh2 / 2, bw2, bh2);
+          if (v > 0.4) {
+            ctx.strokeStyle = `rgba(255, 122, 0, ${Math.min(1, (v - 0.4) * 2)})`;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.moveTo(px + size * (0.2 + s * 0.3), py);
-            ctx.lineTo(px + size / 2, py + size / 2);
-            ctx.lineTo(px + size * (0.6 + s * 0.3), py + size);
+            ctx.moveTo(-bw2 * (0.1 + s * 0.25), -bh2 / 2);
+            ctx.lineTo(0, 0);
+            ctx.lineTo(bw2 * (0.15 + s * 0.25), bh2 / 2);
             ctx.stroke();
           }
+          ctx.restore();
         }
       }
     };
@@ -97,19 +105,23 @@ export function PixelBackground() {
           mx = tx;
           my = ty;
         } else {
-          mx += (tx - mx) * 0.16;
-          my += (ty - my) * 0.16;
+          mx += (tx - mx) * 0.18;
+          my += (ty - my) * 0.18;
         }
       }
-      let alive = tx > -1000;
+      energy *= 0.965;
+      const strength = 0.35 + Math.min(0.65, energy);
+      let alive = tx > -1000 && energy > 0.02;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           const i = y * cols + x;
-          const cx = x * CELL + CELL / 2;
-          const cy = y * CELL + CELL / 2;
+          const cx = brickX(x, y) + BW / 2;
+          const cy = y * BH + BH / 2;
           const d = Math.hypot(cx - mx, cy - my);
-          const target = d < RADIUS ? Math.pow(1 - d / RADIUS, 1.6) : 0;
-          heat[i] += (target - heat[i]) * 0.14;
+          const reach = RADIUS * (0.62 + seed[i] * 0.55);
+          const target =
+            d < reach ? Math.pow(1 - d / reach, 1.5) * strength : 0;
+          heat[i] += (target - heat[i]) * 0.16;
           if (heat[i] > 0.01) alive = true;
           else heat[i] = 0;
         }
@@ -130,6 +142,8 @@ export function PixelBackground() {
       }
     };
     const onMove = (e: PointerEvent) => {
+      const moved = Math.hypot(e.clientX - tx, e.clientY - ty);
+      energy = Math.min(1, energy + moved / 220);
       tx = e.clientX;
       ty = e.clientY;
       wake();
@@ -139,6 +153,7 @@ export function PixelBackground() {
       ty = -9999;
       mx = -9999;
       my = -9999;
+      energy = 0;
       wake();
     };
 
