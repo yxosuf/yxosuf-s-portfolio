@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Background-only pixel grid. Orange gaps between cells; cells light up
- * orange where the mouse points, then break apart and fade.
+ * Background-only brick pixel wall. Small bricks with orange gaps.
+ * Where the mouse points, bricks crack open like a portal door —
+ * orange light through the cracks, pieces separating, then healing.
  * Colour matches the orange dot beside Yoosuf's name (#ff5a00 family).
  */
 export function PixelBackground() {
@@ -14,7 +15,8 @@ export function PixelBackground() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const CELL = 30;
+    const BW = 34;
+    const BH = 16;
     const GAP = 2;
     let w = 0;
     let h = 0;
@@ -27,13 +29,16 @@ export function PixelBackground() {
     let raf = 0;
     let running = false;
 
+    const brickX = (x: number, y: number) =>
+      x * BW + (y % 2 === 1 ? -BW / 2 : 0);
+
     const resize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = w;
       canvas.height = h;
-      cols = Math.ceil(w / CELL);
-      rows = Math.ceil(h / CELL);
+      cols = Math.ceil(w / BW) + 1;
+      rows = Math.ceil(h / BH);
       heat = new Float32Array(cols * rows);
       seed = new Float32Array(cols * rows);
       for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
@@ -42,39 +47,54 @@ export function PixelBackground() {
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = "rgba(255, 90, 0, 0.07)";
-      ctx.lineWidth = GAP;
-      ctx.beginPath();
-      for (let x = 0; x <= cols; x++) {
-        ctx.moveTo(x * CELL, 0);
-        ctx.lineTo(x * CELL, h);
+      if (mx > -1000) {
+        const g = ctx.createRadialGradient(mx, my, 0, mx, my, 190);
+        g.addColorStop(0, "rgba(255, 90, 0, 0.16)");
+        g.addColorStop(0.55, "rgba(200, 30, 0, 0.07)");
+        g.addColorStop(1, "rgba(255, 90, 0, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(mx - 190, my - 190, 380, 380);
       }
-      for (let y = 0; y <= rows; y++) {
-        ctx.moveTo(0, y * CELL);
-        ctx.lineTo(w, y * CELL);
-      }
-      ctx.stroke();
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           const i = y * cols + x;
           const v = heat[i];
-          if (v <= 0.01) continue;
           const s = seed[i];
-          const breakAmt = (1 - v) * 10 * (s - 0.5);
-          const shrink = (1 - v) * 8;
-          const px = x * CELL + GAP + breakAmt;
-          const py = y * CELL + GAP + breakAmt * (s > 0.5 ? 1 : -1);
-          const size = CELL - GAP * 2 - shrink;
-          if (size <= 2) continue;
-          const alpha = Math.min(0.55, v * 0.55);
+          const bx = brickX(x, y);
+          const by = y * BH;
+          ctx.strokeStyle = `rgba(255, 90, 0, ${0.06 + v * 0.5})`;
+          ctx.lineWidth = GAP;
+          ctx.strokeRect(bx + GAP / 2, by + GAP / 2, BW - GAP, BH - GAP);
+          if (v <= 0.02) continue;
+          const alpha = Math.min(0.5, v * 0.5);
           ctx.fillStyle =
             v > 0.75
               ? `rgba(255, 179, 0, ${alpha})`
               : `rgba(255, 90, 0, ${alpha})`;
-          ctx.fillRect(px, py, size, size);
-          if (v < 0.8 && v > 0.15) {
-            ctx.fillStyle = `rgba(200, 30, 0, ${alpha * 0.8})`;
-            ctx.fillRect(px + size * s, py - 6 * (1 - v), 5, 5);
+          const split = v * 5;
+          const half = (BW - GAP * 2) / 2;
+          ctx.fillRect(bx + GAP - split, by + GAP, half, BH - GAP * 2);
+          ctx.fillRect(bx + GAP + half + split, by + GAP, half, BH - GAP * 2);
+          ctx.strokeStyle = `rgba(20, 5, 0, ${Math.min(0.85, v)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          const cx0 = bx + BW * (0.3 + s * 0.4);
+          ctx.moveTo(cx0, by + GAP);
+          ctx.lineTo(cx0 + (s - 0.5) * 10, by + BH / 2);
+          ctx.lineTo(cx0 + (0.5 - s) * 8, by + BH - GAP);
+          ctx.moveTo(cx0, by + BH / 2);
+          ctx.lineTo(bx + BW * (s > 0.5 ? 0.95 : 0.05), by + BH * (0.3 + s * 0.4));
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 140, 0, ${Math.min(0.9, v)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx0 + 1.5, by + GAP);
+          ctx.lineTo(cx0 + 1.5 + (s - 0.5) * 10, by + BH / 2);
+          ctx.lineTo(cx0 + 1.5 + (0.5 - s) * 8, by + BH - GAP);
+          ctx.stroke();
+          if (v > 0.2 && v < 0.9) {
+            ctx.fillStyle = `rgba(200, 30, 0, ${alpha})`;
+            ctx.fillRect(bx + BW * s, by + BH + (1 - v) * 14, 4, 4);
           }
         }
       }
@@ -82,19 +102,19 @@ export function PixelBackground() {
 
     const tick = () => {
       let alive = false;
-      const radius = CELL * 3.2;
+      const radius = 170;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           const i = y * cols + x;
-          const cx = x * CELL + CELL / 2;
-          const cy = y * CELL + CELL / 2;
+          const cx = brickX(x, y) + BW / 2;
+          const cy = y * BH + BH / 2;
           const d = Math.hypot(cx - mx, cy - my);
           if (d < radius) {
-            const target = 1 - d / radius;
+            const target = Math.pow(1 - d / radius, 1.4);
             if (target > heat[i]) heat[i] = target;
           }
           if (heat[i] > 0.01) {
-            heat[i] *= 0.94;
+            heat[i] *= 0.955;
             alive = true;
           } else {
             heat[i] = 0;
