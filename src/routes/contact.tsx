@@ -2,112 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { PageShell } from "../components/PageShell";
-
-export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact — yxosuf" },
-      {
-        name: "description",
-        content: "Get in touch with yxosuf — email and social links.",
-      },
-      { property: "og:title", content: "Contact — yxosuf" },
-      {
-        property: "og:description",
-        content: "Get in touch with yxosuf — email and social links.",
-      },
-    ],
-  }),
-  component: Contact,
-});
-
-const EMAIL = "hello@yxosuf.dev";
-
-const socials = [
-  { label: "GitHub", handle: "@yxosuf", href: "https://github.com/yxosuf" },
-  { label: "Twitter / X", handle: "@yxosuf", href: "https://x.com/yxosuf" },
-  {
-    label: "LinkedIn",
-    handle: "in/yxosuf",
-    href: "https://linkedin.com/in/yxosuf",
-  },
-  { label: "Read.cv", handle: "/yxosuf", href: "https://read.cv/yxosuf" },
-];
-
+import { GlowCard, glowPointer } from "../components/Glow";
+import { pageMeta } from "../lib/portfolio";
+export const Route = createFileRoute("/contact")({ head: () => ({ meta: pageMeta("Contact — Yoosuf", "Contact Yoosuf in Sri Lanka through WhatsApp, email, Instagram or HackerOne.") }), component: Contact });
+const EMAIL = "yxosuf@gmail.com";
+const socials = [{ label: "Instagram", handle: "@_yxosuf", href: "https://www.instagram.com/_yxosuf/" }, { label: "HackerOne", handle: "yxosuf", href: "https://hackerone.com/yxosuf" }];
 function Contact() {
   const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      /* noop */
-    }
-  };
-
-  return (
-    <PageShell
-      eyebrow="Say hello"
-      title="Let's work together."
-      intro="I'm open to interesting projects, collaborations, and conversations. The fastest way to reach me is email."
-    >
-      <section className="border border-border p-8 sm:p-12">
-        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Email
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-4">
-          <a
-            href={`mailto:${EMAIL}`}
-            className="text-2xl font-semibold tracking-tight link-underline sm:text-4xl"
-          >
-            {EMAIL}
-          </a>
-          <button
-            type="button"
-            onClick={copy}
-            className="inline-flex items-center gap-2 border border-border px-3 py-1.5 font-mono text-xs transition-colors hover:bg-accent"
-            aria-label="Copy email address"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5" /> Copied
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" /> Copy
-              </>
-            )}
-          </button>
-        </div>
-      </section>
-
-      <section className="mt-12">
-        <p className="mb-6 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Elsewhere
-        </p>
-        <ul className="divide-y divide-border border-y border-border">
-          {socials.map((s) => (
-            <li key={s.label}>
-              <a
-                href={s.href}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex items-center justify-between py-5 transition-colors hover:px-4 hover:bg-accent"
-              >
-                <div className="flex items-baseline gap-6">
-                  <span className="w-28 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                    {s.label}
-                  </span>
-                  <span className="text-base sm:text-lg">{s.handle}</span>
-                </div>
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </PageShell>
-  );
+  const [error, setError] = useState(false);
+  const copy = async () => { try { await navigator.clipboard.writeText(EMAIL); setCopied(true); setError(false); } catch { setError(true); } };
+  return <PageShell eyebrow="Say hello / 03" title="Let’s connect." intro="A project, an idea, or just a conversation. You can reach me directly — no forms, no fuss.">
+    <GlowCard label="Email contact" className="p-7 sm:p-10"><p className="eyebrow">Email</p><div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><a href={`mailto:${EMAIL}`} className="break-all text-xl font-medium tracking-tight sm:text-3xl link-underline justify-self-start">{EMAIL}</a><button type="button" onClick={copy} aria-label="Copy email address" onPointerMove={glowPointer} className="ember ember-button copy-button">{copied ? <Check size={16} /> : <Copy size={16} />}<span className="hidden sm:inline">{copied ? "Copied" : "Copy"}</span></button></div><p role="status" className="mt-3 text-xs text-muted-foreground">{error ? "Please select and copy the email address directly." : copied ? "Email copied to clipboard." : "A direct line to me."}</p></GlowCard>
+    <a href="https://wa.me/94781218663" target="_blank" rel="noreferrer" onPointerMove={glowPointer} className="ember ember-card mt-5 flex items-center justify-between gap-4 p-7 sm:p-10"><div><p className="eyebrow">WhatsApp</p><p className="mt-4 text-2xl font-medium tracking-tight">+94 78 121 8663</p><p className="mt-2 text-sm text-muted-foreground">Sri Lanka · Send me a message</p></div><ArrowUpRight className="shrink-0" size={22} /></a>
+    <section className="mt-14"><h2 className="eyebrow mb-6">Elsewhere</h2><ul className="space-y-3">{socials.map(s => <li key={s.label}><a href={s.href} target="_blank" rel="noreferrer" onPointerMove={glowPointer} className="ember ember-card grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-7 py-6"><div className="min-w-0 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-12"><span className="eyebrow sm:w-28">{s.label}</span><span className="text-lg">{s.handle}</span></div><ArrowUpRight size={18} /></a></li>)}</ul></section>
+  </PageShell>;
 }

@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { glowPointer } from "./Glow";
 import { ThemeToggle } from "./ThemeToggle";
 
 const links = [
-  { to: "/", label: "Index" },
+  { to: "/", label: "Home" },
   { to: "/projects", label: "Projects" },
   { to: "/experience", label: "Experience" },
   { to: "/contact", label: "Contact" },
@@ -24,15 +25,16 @@ export function Header() {
           yxosuf<span className="text-muted-foreground">.dev</span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-2 md:flex">
           {links.map((l) => (
             <Link
               key={l.to}
               to={l.to}
               activeOptions={{ exact: l.to === "/" }}
-              activeProps={{ className: "text-foreground" }}
-              inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
-              className="font-mono text-sm transition-colors"
+              activeProps={{ className: "selected-tab" }}
+              inactiveProps={{ className: "text-muted-foreground" }}
+              onPointerMove={glowPointer}
+              className="ember ember-tab"
             >
               {l.label}
             </Link>
@@ -46,7 +48,9 @@ export function Header() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border"
+            aria-expanded={open}
+            onPointerMove={glowPointer}
+            className="ember inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -62,9 +66,10 @@ export function Header() {
                 to={l.to}
                 onClick={() => setOpen(false)}
                 activeOptions={{ exact: l.to === "/" }}
-                activeProps={{ className: "text-foreground" }}
+                activeProps={{ className: "selected-tab" }}
                 inactiveProps={{ className: "text-muted-foreground" }}
-                className="border-b border-border py-3 font-mono text-sm last:border-b-0"
+                onPointerMove={glowPointer}
+                className="ember ember-tab my-1"
               >
                 {l.label}
               </Link>

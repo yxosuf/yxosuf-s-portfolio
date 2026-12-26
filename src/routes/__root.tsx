@@ -37,16 +37,16 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "yxosuf — Software Engineer" },
+      { title: "Yoosuf — Web Builder & Digital Operator" },
       {
         name: "description",
-        content: "Portfolio of yxosuf — software engineer building thoughtful digital products.",
+        content: "Yoosuf’s personal portfolio — web building, AI-agent direction and authorised bug bounty research.",
       },
       { name: "author", content: "yxosuf" },
-      { property: "og:title", content: "yxosuf — Software Engineer" },
+      { property: "og:title", content: "Yoosuf — Web Builder & Digital Operator" },
       {
         property: "og:description",
-        content: "Portfolio of yxosuf — software engineer building thoughtful digital products.",
+        content: "Yoosuf’s personal portfolio — web building, AI-agent direction and authorised bug bounty research.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -57,7 +57,7 @@ export const Route = createRootRoute({
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
       },
     ],
   }),

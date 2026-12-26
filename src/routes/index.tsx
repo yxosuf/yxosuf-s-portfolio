@@ -1,149 +1,34 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ArrowDown, ShieldCheck } from "lucide-react";
+import { GlowCard, glowPointer } from "../components/Glow";
+import { skills, pageMeta } from "../lib/portfolio";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "yxosuf — Software Engineer" },
-      {
-        name: "description",
-        content:
-          "yxosuf is a software engineer building thoughtful, well-crafted digital products.",
-      },
-      { property: "og:title", content: "yxosuf — Software Engineer" },
-      {
-        property: "og:description",
-        content:
-          "yxosuf is a software engineer building thoughtful, well-crafted digital products.",
-      },
-    ],
-  }),
+  head: () => ({ meta: pageMeta("Yoosuf — Web Builder & Digital Operator, Sri Lanka", "Yoosuf’s personal portfolio: web building, AI-agent direction, bug bounty research and digital products. Real work, honest labels.") }),
   component: Index,
 });
-
-const stack = [
-  "TypeScript",
-  "React",
-  "Next.js",
-  "Node.js",
-  "Postgres",
-  "Tailwind",
-  "Rust",
-  "AWS",
-];
-
 function Index() {
-  return (
-    <div className="mx-auto max-w-5xl px-6 py-20 sm:py-32">
-      {/* Hero */}
-      <section className="fade-in-up">
-        <p className="mb-6 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          ◆ Available for select work
-        </p>
-        <h1 className="text-5xl font-semibold leading-[1.05] tracking-tight sm:text-7xl md:text-8xl">
-          yxosuf.
-        </h1>
-        <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-          Software engineer building thoughtful, well-crafted digital products.
-          Focused on the intersection of design, performance, and detail.
-        </p>
-
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link
-            to="/projects"
-            className="group inline-flex items-center gap-2 border border-foreground bg-foreground px-5 py-2.5 font-mono text-sm text-background transition-colors hover:bg-background hover:text-foreground"
-          >
-            View work
-            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-2 border border-foreground px-5 py-2.5 font-mono text-sm transition-colors hover:bg-foreground hover:text-background"
-          >
-            Get in touch
-          </Link>
-        </div>
-      </section>
-
-      {/* About */}
-      <section className="mt-32 grid gap-12 border-t border-border pt-16 md:grid-cols-[200px_1fr] md:gap-16">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            About
-          </p>
-        </div>
-        <div className="space-y-6 text-base leading-relaxed sm:text-lg">
-          <p>
-            I'm a software engineer with a focus on building products that feel
-            obvious in hindsight — fast, clear, and considered down to the pixel.
-          </p>
-          <p>
-            Over the years I've shipped work across web platforms, developer
-            tooling, and design systems. I care about the boring parts that make
-            software feel good: empty states, error handling, keyboard
-            navigation, and load times measured in milliseconds.
-          </p>
-          <p>
-            When I'm not writing code, I'm usually reading, sketching new
-            ideas, or experimenting with whatever new framework I shouldn't be
-            using in production.
-          </p>
-        </div>
-      </section>
-
-      {/* Stack */}
-      <section className="mt-20 grid gap-12 border-t border-border pt-16 md:grid-cols-[200px_1fr] md:gap-16">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            Stack
-          </p>
-        </div>
-        <ul className="flex flex-wrap gap-2">
-          {stack.map((s) => (
-            <li
-              key={s}
-              className="border border-border px-3 py-1.5 font-mono text-xs"
-            >
-              {s}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Highlights */}
-      <section className="mt-20 grid gap-12 border-t border-border pt-16 md:grid-cols-[200px_1fr] md:gap-16">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            Recently
-          </p>
-        </div>
-        <div>
-          <ul className="divide-y divide-border">
-            {[
-              { y: "2026", t: "Shipped a new design system at Project A" },
-              { y: "2025", t: "Open-sourced a TypeScript utility library" },
-              { y: "2024", t: "Joined the team at Company B as a Senior Engineer" },
-            ].map((item) => (
-              <li
-                key={item.t}
-                className="flex items-baseline gap-6 py-4 font-mono text-sm"
-              >
-                <span className="w-12 shrink-0 text-muted-foreground">
-                  {item.y}
-                </span>
-                <span>{item.t}</span>
-              </li>
-            ))}
-          </ul>
-          <Link
-            to="/experience"
-            className="mt-8 inline-flex items-center gap-2 font-mono text-sm link-underline"
-          >
-            Full experience
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </section>
-    </div>
-  );
+  return <div className="mx-auto max-w-5xl px-6 pb-24 pt-16 sm:pt-28">
+    <section className="fade-in-up relative">
+      <p className="eyebrow mb-8 flex items-center gap-3"><span className="h-2 w-2 rounded-full bg-primary" /> Sri Lanka · Web builder & digital operator</p>
+      <h1 className="hero-title">Yoosuf<span className="text-primary">.</span></h1>
+      <p className="mt-6 max-w-2xl text-2xl font-medium leading-snug tracking-tight sm:text-3xl">Curiosity across disciplines.<br /><span className="text-muted-foreground">Care in everything I create.</span></p>
+      <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">I build websites and digital products, direct AI agents, and explore security through bug bounty research. I study the data, make a plan, and build with intention.</p>
+      <div className="mt-9 flex flex-wrap gap-3">
+        <Link to="/projects" onPointerMove={glowPointer} className="ember ember-button primary-button">View work <ArrowUpRight size={17} /></Link>
+        <Link to="/contact" onPointerMove={glowPointer} className="ember ember-button">Get in touch <ArrowUpRight size={17} /></Link>
+      </div>
+      <a href="#skills" className="mt-16 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">A little more about me <ArrowDown size={14} /></a>
+    </section>
+    <section className="section-grid mt-16">
+      <h2 className="eyebrow">01 / About</h2>
+      <div><h3 className="mb-5 text-2xl font-medium tracking-tight">Many interests. One honest approach.</h3><p className="text-base leading-relaxed text-muted-foreground">I’m Yoosuf, from Sri Lanka. My work connects web design, AI-agent direction, security research and creative production. I’m currently studying an HND in AI at ESOFT.</p><p className="mt-4 text-base leading-relaxed text-muted-foreground">I work with AI to do technical work and understand systems conceptually — I don’t claim to hand-code everything. What matters to me is thoughtful work, real data and clear communication.</p><div className="mt-6 flex items-center gap-2 text-sm"><ShieldCheck size={17} className="text-primary" /> Build honestly. Research responsibly.</div></div>
+    </section>
+    <section id="skills" className="section-grid scroll-mt-24">
+      <div><h2 className="eyebrow">02 / Skills</h2><p className="mt-4 text-sm leading-relaxed text-muted-foreground">A toolkit beyond<br className="hidden md:block" /> a single stack.</p></div>
+      <div className="grid gap-4 sm:grid-cols-2">{skills.map((s, i) => <GlowCard key={s.name} label={s.name} className="skill-card"><span className="eyebrow">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-6 text-lg font-medium tracking-tight">{s.name}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.detail}</p></GlowCard>)}</div>
+    </section>
+    <section className="section-grid"><h2 className="eyebrow">03 / How I work</h2><div className="grid gap-6 sm:grid-cols-3">{[["Study", "Understand the problem, the data and the people."], ["Build", "Plan carefully. Use real content and honest labels."], ["Check", "Audit the details before sharing or launching."]].map(([title, detail]) => <div key={title}><h3 className="text-lg font-medium">{title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{detail}</p></div>)}</div></section>
+    <section className="mt-20 border-t border-border pt-12 flex flex-wrap items-center justify-between gap-6"><p className="text-2xl font-medium tracking-tight">Something worth building?</p><Link to="/contact" onPointerMove={glowPointer} className="ember ember-button">Get in touch <ArrowUpRight size={17} /></Link></section>
+  </div>;
 }

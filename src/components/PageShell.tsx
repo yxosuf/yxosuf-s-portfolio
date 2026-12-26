@@ -15,11 +15,11 @@ export function PageShell({
     <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
       <header className="fade-in-up mb-12 sm:mb-20">
         {eyebrow && (
-          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          <p className="mb-4 eyebrow">
             {eyebrow}
           </p>
         )}
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">{title}</h1>
+        <h1 className="page-title">{title}</h1>
         {intro && (
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             {intro}
