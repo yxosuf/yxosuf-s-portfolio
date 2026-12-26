@@ -12,7 +12,7 @@ export function PageShell({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
+    <div className="mx-auto max-w-[88rem] px-6 py-16 sm:px-10 sm:py-24 lg:px-12">
       <header className="fade-in-up mb-12 sm:mb-20">
         {eyebrow && (
           <p className="mb-4 eyebrow">
