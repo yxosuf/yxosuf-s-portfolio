@@ -34,7 +34,7 @@ export function Header() {
               activeProps={{ className: "selected-tab" }}
               inactiveProps={{ className: "text-muted-foreground" }}
               onPointerMove={glowPointer}
-              className="ember ember-tab"
+              className="ember-tab"
             >
               {l.label}
             </Link>
@@ -50,7 +50,7 @@ export function Header() {
             aria-label="Toggle menu"
             aria-expanded={open}
             onPointerMove={glowPointer}
-            className="ember inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -69,7 +69,7 @@ export function Header() {
                 activeProps={{ className: "selected-tab" }}
                 inactiveProps={{ className: "text-muted-foreground" }}
                 onPointerMove={glowPointer}
-                className="ember ember-tab my-1"
+                className="ember-tab my-1"
               >
                 {l.label}
               </Link>
