@@ -3,6 +3,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 import appCss from "../styles.css?url";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import { FlameShader } from "../components/FlameShader";
 
 function NotFoundComponent() {
   return (
@@ -83,6 +84,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <FlameShader />
       <Header />
       <main className="flex-1">
         <Outlet />
