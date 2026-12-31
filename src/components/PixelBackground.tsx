@@ -18,7 +18,7 @@ export function PixelBackground() {
     const BW = 24;
     const BH = 24;
     const GAP = 4;
-    const RADIUS = 120;
+    const RADIUS = 92;
     let w = 0;
     let h = 0;
     let cols = 0;
@@ -111,7 +111,7 @@ export function PixelBackground() {
         }
       }
       energy *= 0.94;
-      const stillFor = performance.now() - lastMove; const strength = stillFor < 1400 ? 1 : Math.max(0, 1 - (stillFor - 1400) / 2200);
+      const stillFor = performance.now() - lastMove; const strength = stillFor < 900 ? 1 : Math.max(0, 1 - (stillFor - 900) / 1300);
       let alive = tx > -1000;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
@@ -122,7 +122,7 @@ export function PixelBackground() {
           const reach = RADIUS * (0.62 + seed[i] * 0.55);
           const target =
             d < reach ? Math.pow(1 - d / reach, 1.5) * strength : 0;
-          heat[i] += (target - heat[i]) * 0.16;
+          heat[i] += (target - heat[i]) * (target < heat[i] ? 0.24 : 0.16);
           if (heat[i] > 0.01) alive = true;
           else heat[i] = 0;
         }

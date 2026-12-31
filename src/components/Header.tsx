@@ -16,7 +16,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-[88rem] items-center justify-between px-6 sm:px-10 lg:px-12">
+      <div className="relative flex h-16 w-full items-center justify-between px-5 sm:px-7">
         <Link
           to="/"
           className="font-mono text-sm font-medium tracking-tight"
@@ -25,7 +25,7 @@ export function Header() {
           yxosuf<span className="dev-typing">.dev</span>
         </Link>
 
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 md:flex">
           {links.map((l) => (
             <Link
               key={l.to}
@@ -39,8 +39,8 @@ export function Header() {
               {l.label}
             </Link>
           ))}
-          <ThemeToggle />
         </nav>
+        <div className="hidden md:block"><ThemeToggle /></div>
 
         <div className="flex items-center gap-2 md:hidden">
           <ThemeToggle />
@@ -59,7 +59,7 @@ export function Header() {
 
       {open && (
         <nav className="border-t border-border md:hidden">
-          <div className="mx-auto flex max-w-[88rem] flex-col px-6 py-2 sm:px-10 lg:px-12">
+          <div className="flex w-full flex-col px-5 py-2 sm:px-7">
             {links.map((l) => (
               <Link
                 key={l.to}

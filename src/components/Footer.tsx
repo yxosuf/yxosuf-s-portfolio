@@ -1,7 +1,8 @@
+import { ThemeArt } from "./Art";
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="border-t border-border">
+    <footer className="border-t border-border"><ThemeArt dark="wave-dark" light="wave-light" alt="" className="footer-wave" />
       <div className="mx-auto flex max-w-[88rem] flex-col items-start justify-between gap-4 px-6 py-8 sm:px-10 lg:px-12 text-xs font-mono text-muted-foreground sm:flex-row sm:items-center">
         <p>© {year} yxosuf. All rights reserved.</p>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
