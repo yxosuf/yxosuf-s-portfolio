@@ -22,7 +22,7 @@ export function Header() {
           className="font-mono text-sm font-medium tracking-tight"
           onClick={() => setOpen(false)}
         >
-          yxosuf<span className="dev-typing">.dev</span>
+          yxosuf<span className="dev-wrap"><span className="dev-typing">.dev</span><span className="dev-cursor" aria-hidden="true" /></span>
         </Link>
 
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 md:flex">

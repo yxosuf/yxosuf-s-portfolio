@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
+// Stone canvases painted once per session; returning Home reuses them.
+let stoneCache: [HTMLCanvasElement, HTMLCanvasElement][] | null = null;
+
 export function BlockSculpture() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -26,7 +29,7 @@ const at=c=>m(m(hash(i,j,c),hash(i+1,j,c),u),m(hash(i,j+1,c),hash(i+1,j+1,c),u),
 const fbm=(x,y,z)=>noise(x,y,z)*.57+noise(x*2.1,y*2.1,z*2.1)*.29+noise(x*4.3,y*4.3,z*4.3)*.14;
 const canvas=()=>{const c=document.createElement('canvas');c.width=c.height=512;return [c,c.getContext('2d')]};
 const tex=c=>{const x=new T.CanvasTexture(c);x.anisotropy=8;return x};
-const stones=[0,1,2,3,4,5,6,7].map((_,n)=>{
+if(!stoneCache) stoneCache=[0,1,2,3,4,5,6,7].map((_,n)=>{
 const [c,g]=canvas(), [e,q]=canvas();
 g.fillStyle='#c8c8c8';g.fillRect(0,0,512,512);q.fillStyle='#000';q.fillRect(0,0,512,512);
 const off=R()*99, im=g.createImageData(512,512);
@@ -43,6 +46,9 @@ const carve=(ctx,color,w,dx,x0,y0)=>{ctx.strokeStyle=color;ctx.lineWidth=w;ctx.l
 RUNES[x0.r].split('|').forEach(s=>{ctx.beginPath();s.split(' ').forEach((p,i)=>{const [x,y]=p.split(',').map(Number);ctx[i?'lineTo':'moveTo'](x0.x+x*40+dx,y0+y*40+dx)});ctx.stroke()})};
 for(let i=0;i<(n>3?4:0);i++){const at={x:50+i*88,r:Math.floor(R()*8)}, y=216;
 carve(g,'rgba(255,255,255,.8)',11,3,at,y);carve(g,'#3a342d',11,0,at,y);carve(q,'#fff',5,0,at,y)}
+return [c,e];
+});
+const stones=stoneCache.map(([c,e])=>{
 const map=tex(c);map.colorSpace=T.SRGBColorSpace;
 return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:1,emissive:0xff6a14,emissiveMap:tex(e),roughness:.92});
 });
@@ -111,13 +117,16 @@ el.addEventListener('pointermove',aim); el.addEventListener('pointerdown',aim);
 el.addEventListener('pointerleave',away); el.addEventListener('pointercancel',away);
 const colDark=new T.Color(0x505359), colLight=new T.Color(0xe9e2d5);
 const mo=new MutationObserver(()=>{isDark=document.documentElement.classList.contains('dark')});mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-window.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+const onWinMove=e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5};window.addEventListener('pointermove',onWinMove,{passive:true});
 const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight,a=w/h,s=Math.max(4.4,5/a);
-renderer.setSize(w,h);Object.assign(cam,{left:-s*a,right:s*a,top:s,bottom:-s});cam.updateProjectionMatrix()};resize();new ResizeObserver(resize).observe(stage);
+renderer.setSize(w,h);Object.assign(cam,{left:-s*a,right:s*a,top:s,bottom:-s});cam.updateProjectionMatrix()};resize();const ro=new ResizeObserver(resize);ro.observe(stage);
+let visible=true;const io=new IntersectionObserver(en=>{visible=en[0].isIntersecting});io.observe(stage);
 
+let lastBlend=null;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp=T.MathUtils.lerp;
 renderer.setAnimationLoop(time=>{
+if(!visible||document.hidden)return;
 const t=time/1000, goal=isDark?1:0;
 mix=still?goal:mix+(goal-mix)*.045;
 blocks.forEach((m,i)=>{
@@ -130,8 +139,8 @@ m.position.set(v[0],v[1]+v[4]/2-1.8+float+Math.sin(k*Math.PI)*(.3+i%4*.2),v[2]);
 stones.forEach((s,i)=>{s.color.lerpColors(colDark,colLight,mix);s.emissiveIntensity=.35+(still?0:.1*Math.sin(t*1.5+i*2))+burst*1.4});
 hemi.intensity=lerp(.8,1.9,mix);
 sun.intensity=lerp(2,1.7,mix);
-ray.setFromCamera(ptr,cam);
-const hit=ray.intersectObjects(blocks,false)[0];
+let hit=null;
+if(ptr.x>=-1&&ptr.x<=1&&ptr.y>=-1&&ptr.y<=1){ray.setFromCamera(ptr,cam);hit=ray.intersectObjects(blocks,false)[0]}
 burst+=((hit?1:0)-burst)*.08;
 
 const fire=still?1:1+.25*Math.sin(t*17)*Math.sin(t*7);
@@ -142,22 +151,33 @@ l.position.set(x,y-1.8,z); flames[i].position.set(x,y-2.1,z);
 l.intensity=lerp(9,1.5,mix)*(still?1:1+.15*Math.sin(t*2+i))*(1+burst*3*fire);
 l.distance=5+burst*3;
 });
-flames.forEach((f,i)=>{const u=f.material.uniforms;u.t.value=still?0:t;u.a.value=burst*(i<4?.8:0);f.scale.set(i<4?1.5:1.8,(i<4?2.4:3.2)*(.4+.6*burst),1)});
-for(let i=0;i<N;i++){
+const fireOn=burst>.01&&!still;
+flames.forEach((f,i)=>{f.visible=fireOn&&i<4;if(!f.visible)return;const u=f.material.uniforms;u.t.value=t;u.a.value=burst*.8;f.scale.set(1.5,2.4*(.4+.6*burst),1)});
+embers.visible=tips.visible=fireOn;
+if(fireOn)for(let i=0;i<N;i++){
 const a=(t/(.7+rnd(i+1)*1.3)+rnd(i))%1;
 const on=Math.sin(t*23+i*5)>-.75;
 const h=spark(i,a), tail=spark(i,Math.max(0,a-.05*(1-a*.6)));
 pos.set([...h,...(on?tail:h)],i*6);
 heads.set(on&&a<.8?h:[0,-50,0],i*3);
 }
-pg.attributes.position.needsUpdate=hg.attributes.position.needsUpdate=true;
+if(fireOn)pg.attributes.position.needsUpdate=hg.attributes.position.needsUpdate=true;
 embers.material.opacity=tips.material.opacity=still?0:burst;
-[embers,tips,...flames].forEach(o=>o.material.blending=mix<.5?T.AdditiveBlending:T.NormalBlending);
+const blend=mix<.5?T.AdditiveBlending:T.NormalBlending;if(blend!==lastBlend){lastBlend=blend;[embers,tips,...flames].forEach(o=>o.material.blending=blend)}
 if(!still){group.rotation.y+=(mx*.35-group.rotation.y)*.05;group.rotation.x+=(my*.08-group.rotation.x)*.05}
 renderer.render(scene,cam);
 });
+return () => {
+renderer.setAnimationLoop(null);
+io.disconnect();ro.disconnect();mo.disconnect();
+window.removeEventListener('pointermove',onWinMove);
+el.removeEventListener('pointermove',aim);el.removeEventListener('pointerdown',aim);
+el.removeEventListener('pointerleave',away);el.removeEventListener('pointercancel',away);
+scene.traverse(o=>{o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];ms.forEach(m=>{Object.values(m).forEach(v=>v?.isTexture&&v.dispose());m.dispose()})});
+renderer.dispose();renderer.forceContextLoss?.();
+stage.innerHTML="";
+};
 }catch(e){console.error('BLOCK3D',e)}
-    return () => { stage.innerHTML = ""; };
   }, []);
   return <div ref={ref} role="img" aria-label="Animated stone block sculpture" className="hero-3d" />;
 }

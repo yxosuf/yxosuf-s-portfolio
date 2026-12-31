@@ -33,10 +33,15 @@ export function PixelBackground() {
     let lastMove = 0;
     let raf = 0;
     let running = false;
+    let bgCache = "";
+    const active = new Set<number>();
 
     const pageBg = () => {
-      const c = getComputedStyle(document.body).backgroundColor;
-      return c && c !== "rgba(0, 0, 0, 0)" ? c : "#0b0b0d";
+      if (!bgCache) {
+        const c = getComputedStyle(document.body).backgroundColor;
+        bgCache = c && c !== "rgba(0, 0, 0, 0)" ? c : "#0b0b0d";
+      }
+      return bgCache;
     };
     const brickX = (x: number, y: number) => x * BW + (y % 2 === 1 ? -BW / 2 : 0);
 
@@ -48,6 +53,7 @@ export function PixelBackground() {
       cols = Math.ceil(w / BW) + 1;
       rows = Math.ceil(h / BH);
       heat = new Float32Array(cols * rows);
+      active.clear();
       seed = new Float32Array(cols * rows);
       for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
       ctx.clearRect(0, 0, w, h);
@@ -113,19 +119,27 @@ export function PixelBackground() {
       energy *= 0.94;
       const stillFor = performance.now() - lastMove; const strength = stillFor < 900 ? 1 : Math.max(0, 1 - (stillFor - 900) / 1300);
       let alive = tx > -1000;
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const i = y * cols + x;
-          const cx = brickX(x, y) + BW / 2;
-          const cy = y * BH + BH / 2;
-          const d = Math.hypot(cx - mx, cy - my);
-          const reach = RADIUS * (0.62 + seed[i] * 0.55);
-          const target =
-            d < reach ? Math.pow(1 - d / reach, 1.5) * strength : 0;
-          heat[i] += (target - heat[i]) * (target < heat[i] ? 0.24 : 0.16);
-          if (heat[i] > 0.01) alive = true;
-          else heat[i] = 0;
-        }
+      if (mx > -1000) {
+        const reachMax = RADIUS * 1.17;
+        const x0 = Math.max(0, Math.floor((mx - reachMax - BW) / BW));
+        const x1 = Math.min(cols - 1, Math.ceil((mx + reachMax + BW) / BW));
+        const y0 = Math.max(0, Math.floor((my - reachMax) / BH));
+        const y1 = Math.min(rows - 1, Math.ceil((my + reachMax) / BH));
+        for (let y = y0; y <= y1; y++)
+          for (let x = x0; x <= x1; x++) active.add(y * cols + x);
+      }
+      for (const i of [...active]) {
+        const x = i % cols;
+        const y = Math.floor(i / cols);
+        const cx = brickX(x, y) + BW / 2;
+        const cy = y * BH + BH / 2;
+        const d = mx > -1000 ? Math.hypot(cx - mx, cy - my) : Infinity;
+        const reach = RADIUS * (0.62 + seed[i] * 0.55);
+        const target =
+          d < reach ? Math.pow(1 - d / reach, 1.5) * strength : 0;
+        heat[i] += (target - heat[i]) * (target < heat[i] ? 0.24 : 0.16);
+        if (heat[i] > 0.01) alive = true;
+        else { heat[i] = 0; active.delete(i); }
       }
       draw();
       if (alive && !reduced) {
@@ -160,11 +174,14 @@ export function PixelBackground() {
     };
 
     resize();
+    const themeObs = new MutationObserver(() => { bgCache = ""; });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(raf);
+      themeObs.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);

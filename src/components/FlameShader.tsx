@@ -72,6 +72,7 @@ export function FlameShader() {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
     gl.useProgram(program);
+    document.documentElement.classList.add("flame-shader-active");
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(program, "a");
@@ -111,6 +112,7 @@ export function FlameShader() {
       active = null;
       cancelAnimationFrame(raf);
       canvas.remove();
+      document.documentElement.classList.remove("flame-shader-active");
     };
     const find = (e: Event) =>
       (e.target as HTMLElement).closest?.(".ember") as HTMLElement | null;
@@ -134,6 +136,7 @@ export function FlameShader() {
       document.removeEventListener("focusout", out);
       cancelAnimationFrame(raf);
       canvas.remove();
+      document.documentElement.classList.remove("flame-shader-active");
     };
   }, []);
   return null;

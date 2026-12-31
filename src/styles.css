@@ -166,6 +166,7 @@
 .flame-shader { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -2; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
 .ember:is(:hover, :focus-visible, :active) .flame-shader, .ember-card:focus-within .flame-shader { opacity: 1; }
 .ember::before, .ember::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+.flame-shader-active .ember::before { animation: none; }
 .ember::before { z-index: -2; background: radial-gradient(ellipse at var(--pointer-x, 50%) var(--pointer-y, 50%), var(--ember-gold), transparent 48%), linear-gradient(115deg, var(--ember-black), var(--ember-deep), var(--ember-red), var(--ember-orange), var(--ember-black)); background-size: 100% 100%, 250% 250%; background-position: center, 0% 50%; animation: ember-flow 5s ease-in-out infinite alternate; animation-play-state: paused; }
 /* A dark scrim keeps every label readable even over the gold highlight. */
 .ember::after { z-index: -1; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ember-black) 38%, transparent) 0%, color-mix(in srgb, var(--ember-black) 18%, transparent) 55%, transparent 85%); }
@@ -228,9 +229,12 @@ html:not(.dark) h1, html:not(.dark) h2 { background: linear-gradient(92deg, #111
 h3 { color: #ff7a1a; }
 a:hover { color: #ff7a1a; }
 code { color: #ff8c3a; }
-.dev-typing { color: #ff5a00; display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; border-right: 2px solid #ff5a00; animation: dev-type 3.2s steps(4) infinite alternate; }
-@keyframes dev-type { from { width: 0; } to { width: 3.1em; } }
-@media (prefers-reduced-motion: reduce) { .dev-typing { animation: none; width: auto; border-right: none; } }
+.dev-typing { color: #ff5a00; display: inline-block; position: relative; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 3.1em; animation: dev-type 3.2s steps(4) infinite alternate; }
+.dev-wrap { display: inline-block; position: relative; width: 3.1em; vertical-align: bottom; }
+.dev-cursor { position: absolute; top: 0; right: 0; width: 2px; height: 1.2em; background: #ff5a00; animation: dev-cursor 3.2s steps(4) infinite alternate; }
+@keyframes dev-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes dev-cursor { from { transform: translateX(-3.1em); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .dev-typing, .dev-cursor { animation: none; } .dev-cursor { display: none; } }
 
 /* Art decoration: dark mode shows light photo, light mode shows dark photo. */
 .theme-art { display: block; overflow: hidden; border-radius: inherit; }
