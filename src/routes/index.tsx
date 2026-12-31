@@ -16,6 +16,7 @@ function Index() {
       <h1 className="hero-title">Yoosuf<span className="text-primary">.</span></h1>
       <p className="mt-6 max-w-2xl text-2xl font-medium leading-snug tracking-tight sm:text-3xl">Curiosity across disciplines.<br /><span className="text-muted-foreground">Care in everything I create.</span></p>
       <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">I build websites and digital products, direct AI agents, and explore security through bug bounty research. I study the data, make a plan, and build with intention.</p>
+      <p className="mt-4 max-w-xl text-base font-medium leading-relaxed">If I don’t feel the art in what I’m doing, I’m not going to win.</p>
       <div className="mt-9 flex flex-wrap gap-3">
         <Link to="/projects" onPointerMove={glowPointer} className="ember-button primary-button">View work <ArrowUpRight size={17} /></Link>
         <Link to="/contact" onPointerMove={glowPointer} className="ember ember-button">Get in touch <ArrowUpRight size={17} /></Link>
